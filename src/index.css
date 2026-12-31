@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-naranja: #F25C05;
+  --color-naranja-hover: #D94E00;
+  --color-negro: #121212;
+  --color-dorado: #EAB308;
+  --color-blanco: #FFFFFF;
+  --color-gris-claro: #F4F4F6;
+}
+
+body {
+  background-color: var(--color-blanco);
+  color: var(--color-negro);
+  font-family: system-ui, -apple-system, sans-serif;
+}
