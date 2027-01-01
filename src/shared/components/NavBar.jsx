@@ -123,7 +123,7 @@ export const Navbar = () => {
           <span>Mayorista</span>
         </NavLink>
 
-        <NavLink to="/carrito" className={`${linkMobile} relative`}>
+        <NavLink to="/carrito" className={linkMobile}>
           <div className="relative">
             <ShoppingCart className="w-5 h-5" />
             {totalUnidades > 0 && (

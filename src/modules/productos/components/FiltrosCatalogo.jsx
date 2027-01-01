@@ -1,19 +1,20 @@
 import { Filter, RotateCcw } from "lucide-react";
 
 export const FiltrosCatalogo = ({
-  categoriasConConteo,
+  rubrosConConteo,
+  subrubrosConConteo,
   filtros,
   setFiltros,
   limpiarFiltros,
 }) => {
-  const alternarCategoria = (categoria) => {
+  const alternarItem = (campo, valor) => {
     setFiltros((prev) => {
-      const existe = prev.categorias.includes(categoria);
+      const existe = prev[campo].includes(valor);
       return {
         ...prev,
-        categorias: existe
-          ? prev.categorias.filter((c) => c !== categoria)
-          : [...prev.categorias, categoria],
+        [campo]: existe
+          ? prev[campo].filter((item) => item !== valor)
+          : [...prev[campo], valor],
       };
     });
   };
@@ -49,31 +50,61 @@ export const FiltrosCatalogo = ({
         <div className="w-10 h-5 bg-gris-claro border border-black/15 rounded-full peer peer-checked:bg-naranja relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-blanco after:border after:border-black/20 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5" />
       </label>
 
-      {/* Categorías */}
-      <div>
-        <h4 className="text-xs font-bold uppercase tracking-wider text-negro/60 mb-3">
-          Categoría
-        </h4>
-        <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-          {categoriasConConteo.map(({ nombre, cantidad }) => (
-            <label
-              key={nombre}
-              className="flex items-center gap-2.5 text-sm text-negro/85 cursor-pointer hover:text-negro"
-            >
-              <input
-                type="checkbox"
-                checked={filtros.categorias.includes(nombre)}
-                onChange={() => alternarCategoria(nombre)}
-                className="rounded border-black/30 accent-naranja w-4 h-4"
-              />
-              <span>
-                {nombre}{" "}
-                <span className="text-negro/45 text-xs">({cantidad})</span>
-              </span>
-            </label>
-          ))}
+      {/* Rubros */}
+      {rubrosConConteo.length > 0 && (
+        <div>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-negro/60 mb-3">
+            Rubro
+          </h4>
+          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+            {rubrosConConteo.map(({ nombre, cantidad }) => (
+              <label
+                key={nombre}
+                className="flex items-center gap-2.5 text-sm text-negro/85 cursor-pointer hover:text-negro"
+              >
+                <input
+                  type="checkbox"
+                  checked={filtros.rubros.includes(nombre)}
+                  onChange={() => alternarItem("rubros", nombre)}
+                  className="rounded border-black/30 accent-naranja w-4 h-4"
+                />
+                <span>
+                  {nombre}{" "}
+                  <span className="text-negro/45 text-xs">({cantidad})</span>
+                </span>
+              </label>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Subrubros */}
+      {subrubrosConConteo.length > 0 && (
+        <div>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-negro/60 mb-3">
+            Subrubro
+          </h4>
+          <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+            {subrubrosConConteo.map(({ nombre, cantidad }) => (
+              <label
+                key={nombre}
+                className="flex items-center gap-2.5 text-sm text-negro/85 cursor-pointer hover:text-negro"
+              >
+                <input
+                  type="checkbox"
+                  checked={filtros.subrubros.includes(nombre)}
+                  onChange={() => alternarItem("subrubros", nombre)}
+                  className="rounded border-black/30 accent-naranja w-4 h-4"
+                />
+                <span>
+                  {nombre}{" "}
+                  <span className="text-negro/45 text-xs">({cantidad})</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Rango de Precio */}
       <div>

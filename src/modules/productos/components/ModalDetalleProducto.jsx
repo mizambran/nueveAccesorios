@@ -32,8 +32,9 @@ export const ModalDetalleProducto = ({ producto, onClose }) => {
           </div>
 
           <div>
-            <span className="text-xs font-medium text-negro/55">
-              Categoría: {producto.categoria}
+            <span className="text-xs font-medium text-negro/55 block">
+              Rubro: {producto.rubro}
+              {producto.subrubro && ` · Subrubro: ${producto.subrubro}`}
               {producto.cod_fabricante && ` · Cód. Fábrica: ${producto.cod_fabricante}`}
             </span>
             <h2 className="text-xl font-bold text-negro mt-1">
@@ -62,7 +63,9 @@ export const ModalDetalleProducto = ({ producto, onClose }) => {
                   : "bg-red-100 text-red-700"
               }`}
             >
-              {producto.stock > 0 ? `Stock disponible (${producto.stock})` : "Consultar stock"}
+              {producto.stock > 0
+                ? `Stock disponible (${producto.stock})`
+                : "Consultar stock"}
             </span>
           </div>
         </div>

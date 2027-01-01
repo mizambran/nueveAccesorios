@@ -18,7 +18,8 @@ export const CatalogoPage = () => {
 
   const [filtros, setFiltros] = useState({
     soloOferta: false,
-    categorias: [],
+    rubros: [],
+    subrubros: [],
     precioMin: "",
     precioMax: "",
   });
@@ -37,26 +38,49 @@ export const CatalogoPage = () => {
     cargar();
   }, []);
 
-  // Conteo dinámico de categorías según los productos cargados
-  const categoriasConConteo = useMemo(() => {
+  // Conteo dinámico de Rubros activos
+  const rubrosConConteo = useMemo(() => {
     const mapa = {};
     productos.forEach((p) => {
-      if (!p.categoria) return;
-      mapa[p.categoria] = (mapa[p.categoria] || 0) + 1;
+      if (p.activo === false || !p.rubro) return;
+      mapa[p.rubro] = (mapa[p.rubro] || 0) + 1;
     });
-    return Object.entries(mapa).map(([nombre, cantidad]) => ({ nombre, cantidad }));
+    return Object.entries(mapa)
+      .map(([nombre, cantidad]) => ({ nombre, cantidad }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [productos]);
+
+  // Conteo dinámico de Subrubros (acotado a los rubros seleccionados si hay alguno tildado)
+  const subrubrosConConteo = useMemo(() => {
+    const mapa = {};
+    productos.forEach((p) => {
+      if (p.activo === false || !p.subrubro) return;
+      if (filtros.rubros.length > 0 && !filtros.rubros.includes(p.rubro)) {
+        return;
+      }
+      mapa[p.subrubro] = (mapa[p.subrubro] || 0) + 1;
+    });
+    return Object.entries(mapa)
+      .map(([nombre, cantidad]) => ({ nombre, cantidad }))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [productos, filtros.rubros]);
 
   // Filtrado y ordenamiento
   const productosFiltrados = useMemo(() => {
     const termino = busqueda.trim().toLowerCase();
+    const subrubrosValidos = filtros.subrubros.filter((s) =>
+      subrubrosConConteo.some((item) => item.nombre === s)
+    );
 
     const filtrados = productos.filter((p) => {
       if (p.activo === false) return false;
       if (filtros.soloOferta && !p.en_oferta) return false;
+      if (filtros.rubros.length > 0 && !filtros.rubros.includes(p.rubro)) {
+        return false;
+      }
       if (
-        filtros.categorias.length > 0 &&
-        !filtros.categorias.includes(p.categoria)
+        subrubrosValidos.length > 0 &&
+        !subrubrosValidos.includes(p.subrubro)
       ) {
         return false;
       }
@@ -74,6 +98,8 @@ export const CatalogoPage = () => {
         const coincideTexto =
           p.nombre?.toLowerCase().includes(termino) ||
           p.descripcion?.toLowerCase().includes(termino) ||
+          p.rubro?.toLowerCase().includes(termino) ||
+          p.subrubro?.toLowerCase().includes(termino) ||
           String(p.cod_articulo).includes(termino) ||
           p.cod_fabricante?.toLowerCase().includes(termino);
         if (!coincideTexto) return false;
@@ -90,9 +116,8 @@ export const CatalogoPage = () => {
       if (orden === "alfabetico") return a.nombre.localeCompare(b.nombre);
       return 0;
     });
-  }, [productos, busqueda, filtros, orden]);
+  }, [productos, busqueda, filtros, orden, subrubrosConConteo]);
 
-  // Reiniciar a página 1 cuando cambian filtros o búsqueda
   useEffect(() => {
     setPaginaActual(1);
   }, [busqueda, filtros, orden]);
@@ -108,7 +133,13 @@ export const CatalogoPage = () => {
   );
 
   const limpiarFiltros = () => {
-    setFiltros({ soloOferta: false, categorias: [], precioMin: "", precioMax: "" });
+    setFiltros({
+      soloOferta: false,
+      rubros: [],
+      subrubros: [],
+      precioMin: "",
+      precioMax: "",
+    });
     setBusqueda("");
   };
 
@@ -128,7 +159,7 @@ export const CatalogoPage = () => {
             <Search className="w-4 h-4 text-negro/40 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Buscar por nombre, descripción o código..."
+              placeholder="Buscar por nombre, rubro, subrubro o código..."
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               className="w-full pl-9 pr-3 py-2 border border-black/15 rounded-lg text-sm focus:outline-none focus:border-naranja"
@@ -167,7 +198,8 @@ export const CatalogoPage = () => {
           }`}
         >
           <FiltrosCatalogo
-            categoriasConConteo={categoriasConConteo}
+            rubrosConConteo={rubrosConConteo}
+            subrubrosConConteo={subrubrosConConteo}
             filtros={filtros}
             setFiltros={setFiltros}
             limpiarFiltros={limpiarFiltros}

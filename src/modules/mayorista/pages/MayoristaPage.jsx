@@ -39,7 +39,7 @@ export const MayoristaPage = () => {
       {/* Encabezado */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
         <h1 className="text-2xl md:text-3xl font-extrabold text-negro flex items-center justify-center gap-2">
-          <Star className="w-7 h-7 text-dorado fill-dorado shrink-0" />
+          {/* <Star className="w-7 h-7 text-dorado fill-dorado shrink-0" /> */}
           <span>¿Querés ser revendedor oficial?</span>
         </h1>
         <p className="text-sm text-negro/65">
