@@ -1,6 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { X, Save } from "lucide-react";
+import { X, Save, Upload, Image as ImageIcon, Loader2 } from "lucide-react";
+import Swal from "sweetalert2";
+import { subirImagenCloudinary } from "../services/productosService";
 
 export const ModalFormularioProducto = ({
   abierto,
@@ -9,15 +11,19 @@ export const ModalFormularioProducto = ({
   onGuardar,
   guardando,
 }) => {
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
+
   const {
     register,
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors },
   } = useForm();
 
   const enOferta = watch("en_oferta");
+  const imagenActual = watch("imagen");
 
   useEffect(() => {
     if (productoEditar) {
@@ -26,7 +32,8 @@ export const ModalFormularioProducto = ({
         cod_fabricante: productoEditar.cod_fabricante || "",
         nombre: productoEditar.nombre || "",
         descripcion: productoEditar.descripcion || "",
-        categoria: productoEditar.categoria || "",
+        rubro: productoEditar.rubro || "",
+        subrubro: productoEditar.subrubro || "",
         precio_venta: productoEditar.precio_venta,
         stock: productoEditar.stock ?? 0,
         imagen: productoEditar.imagen || "",
@@ -40,7 +47,8 @@ export const ModalFormularioProducto = ({
         cod_fabricante: "",
         nombre: "",
         descripcion: "",
-        categoria: "",
+        rubro: "",
+        subrubro: "",
         precio_venta: "",
         stock: 0,
         imagen: "",
@@ -52,6 +60,35 @@ export const ModalFormularioProducto = ({
   }, [productoEditar, abierto, reset]);
 
   if (!abierto) return null;
+
+  const manejarSeleccionArchivo = async (e) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+
+    setSubiendoImagen(true);
+    try {
+      const urlSegura = await subirImagenCloudinary(archivo);
+      setValue("imagen", urlSegura, { shouldDirty: true });
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Imagen subida a Cloudinary",
+        showConfirmButton: false,
+        timer: 1600,
+      });
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Error al subir imagen",
+        text: error.message,
+        confirmButtonColor: "#F25C05",
+      });
+    } finally {
+      setSubiendoImagen(false);
+      e.target.value = "";
+    }
+  };
 
   const procesarEnvio = (datos) => {
     const payload = {
@@ -84,7 +121,8 @@ export const ModalFormularioProducto = ({
         </div>
 
         <form onSubmit={handleSubmit(procesarEnvio)} className="p-6 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Fila 1: Códigos y Rubros */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-negro mb-1">
                 Cód. Artículo (Numérico) *
@@ -123,22 +161,33 @@ export const ModalFormularioProducto = ({
 
             <div>
               <label className="block text-xs font-bold text-negro mb-1">
-                Categoría *
+                Rubro *
               </label>
               <input
                 type="text"
-                placeholder="Ej: Módulos"
-                {...register("categoria", { required: "Obligatoria" })}
+                placeholder="Ej: Celulares"
+                {...register("rubro", { required: "El rubro es obligatorio" })}
                 className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-naranja"
               />
-              {errors.categoria && (
-                <span className="text-xs text-red-600">
-                  {errors.categoria.message}
-                </span>
+              {errors.rubro && (
+                <span className="text-xs text-red-600">{errors.rubro.message}</span>
               )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-negro mb-1">
+                Subrubro
+              </label>
+              <input
+                type="text"
+                placeholder="Ej: Módulos OLED"
+                {...register("subrubro")}
+                className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-naranja"
+              />
             </div>
           </div>
 
+          {/* Nombre */}
           <div>
             <label className="block text-xs font-bold text-negro mb-1">
               Nombre del producto *
@@ -154,6 +203,7 @@ export const ModalFormularioProducto = ({
             )}
           </div>
 
+          {/* Descripción */}
           <div>
             <label className="block text-xs font-bold text-negro mb-1">
               Descripción
@@ -166,7 +216,8 @@ export const ModalFormularioProducto = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Precio y Stock */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold text-negro mb-1">
                 Precio Venta ($) *
@@ -198,17 +249,68 @@ export const ModalFormularioProducto = ({
                 className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-naranja"
               />
             </div>
+          </div>
 
-            <div>
-              <label className="block text-xs font-bold text-negro mb-1">
-                URL de Imagen
-              </label>
-              <input
-                type="url"
-                placeholder="https://..."
-                {...register("imagen")}
-                className="w-full border border-black/15 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-naranja"
-              />
+          {/* Imagen con Cloudinary */}
+          <div className="border border-black/15 rounded-xl p-3.5 space-y-2.5">
+            <label className="block text-xs font-bold text-negro">
+              Imagen del Artículo (Cloudinary)
+            </label>
+
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <div className="w-16 h-16 rounded-lg bg-gris-claro border border-black/10 flex items-center justify-center overflow-hidden shrink-0">
+                {imagenActual ? (
+                  <img
+                    src={imagenActual}
+                    alt="Vista previa"
+                    className="w-full h-full object-contain p-1"
+                  />
+                ) : (
+                  <ImageIcon className="w-6 h-6 text-negro/30" />
+                )}
+              </div>
+
+              <div className="flex-1 w-full space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 bg-negro hover:bg-negro/85 text-blanco text-xs font-semibold px-3 py-2 rounded-lg cursor-pointer transition">
+                    {subiendoImagen ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-naranja" />
+                        <span>Subiendo...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-3.5 h-3.5 text-naranja" />
+                        <span>Subir foto</span>
+                      </>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={subiendoImagen}
+                      onChange={manejarSeleccionArchivo}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {imagenActual && (
+                    <button
+                      type="button"
+                      onClick={() => setValue("imagen", "")}
+                      className="text-xs text-red-600 hover:underline cursor-pointer"
+                    >
+                      Quitar imagen
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  type="url"
+                  placeholder="O pegá una URL directa (https://res.cloudinary.com/...)"
+                  {...register("imagen")}
+                  className="w-full border border-black/15 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-naranja"
+                />
+              </div>
             </div>
           </div>
 
@@ -262,7 +364,7 @@ export const ModalFormularioProducto = ({
             </button>
             <button
               type="submit"
-              disabled={guardando}
+              disabled={guardando || subiendoImagen}
               className="flex items-center gap-2 bg-naranja hover:bg-naranja-hover disabled:opacity-50 text-blanco font-bold px-5 py-2 rounded-lg text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />

@@ -55,8 +55,9 @@ export const CardProducto = ({ producto, onVerDetalle }) => {
 
         {/* Info principal */}
         <div className="p-4">
-          <span className="text-[11px] font-medium text-negro/50 uppercase tracking-wider">
-            Cód. {producto.cod_articulo} · {producto.categoria}
+          <span className="text-[11px] font-medium text-negro/50 uppercase tracking-wider block truncate">
+            Cód. {producto.cod_articulo} · {producto.rubro}
+            {producto.subrubro ? ` / ${producto.subrubro}` : ""}
           </span>
           <h3 className="font-bold text-negro text-base leading-snug mt-1 line-clamp-2">
             {producto.nombre}

@@ -25,7 +25,6 @@ export const ModalImportarExcel = ({
   const [nombreArchivo, setNombreArchivo] = useState("");
   const [procesando, setProcesando] = useState(false);
 
-  // Mapa rápido por cod_articulo para validar en O(1)
   const mapaExistentes = useMemo(() => {
     const mapa = new Map();
     productosExistentes.forEach((p) => mapa.set(Number(p.cod_articulo), p));
@@ -41,7 +40,8 @@ export const ModalImportarExcel = ({
             {
               cod_articulo: 1001,
               descripcion: "Nueva descripción actualizada",
-              categoria: "Accesorios",
+              rubro: "Celulares",
+              subrubro: "Cables y Cargadores",
               precio_venta: 15500,
               stock: 25,
             },
@@ -52,7 +52,8 @@ export const ModalImportarExcel = ({
               cod_fabricante: "CB-XTR-31",
               nombre: "Cable Xtreme USB to C 3.1A",
               descripcion: "Conductor de cobre de gran pureza, material TPE",
-              categoria: "Accesorios",
+              rubro: "Celulares",
+              subrubro: "Cables",
               precio_venta: 8500,
               stock: 40,
             },
@@ -61,7 +62,7 @@ export const ModalImportarExcel = ({
     const hoja = XLSX.utils.json_to_sheet(ejemplos);
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, hoja, "Plantilla");
-    XLSX.writeFile(libro, `plantilla_${modo}_productos.xlsx`);
+    XLSX.writeFile(libro, `plantilla_${modo}_articulos.xlsx`);
   };
 
   const leerArchivoExcel = async (e) => {
@@ -75,7 +76,6 @@ export const ModalImportarExcel = ({
     const crudo = XLSX.utils.sheet_to_json(hoja, { defval: "" });
 
     const normalizado = crudo.map((filaCruda, idx) => {
-      // Normaliza nombres de columna (minúsculas y sin espacios extra)
       const f = {};
       Object.keys(filaCruda).forEach((k) => {
         f[k.trim().toLowerCase()] = filaCruda[k];
@@ -84,8 +84,6 @@ export const ModalImportarExcel = ({
       const codNum = Number(f.cod_articulo);
       const existente = mapaExistentes.get(codNum);
 
-      // En modo actualizar, si dejan descripción o categoría vacía en el Excel,
-      // precarga el valor actual del producto para evitar borrarlo por error
       return {
         idTemporal: `${Date.now()}-${idx}`,
         cod_articulo: f.cod_articulo !== "" ? String(f.cod_articulo).trim() : "",
@@ -101,10 +99,14 @@ export const ModalImportarExcel = ({
           f.descripcion !== ""
             ? String(f.descripcion).trim()
             : existente?.descripcion || "",
-        categoria:
-          f.categoria !== ""
-            ? String(f.categoria).trim()
-            : existente?.categoria || "",
+        rubro:
+          f.rubro !== ""
+            ? String(f.rubro).trim()
+            : existente?.rubro || "",
+        subrubro:
+          f.subrubro !== ""
+            ? String(f.subrubro).trim()
+            : existente?.subrubro || "",
         precio_venta:
           f.precio_venta !== ""
             ? f.precio_venta
@@ -129,7 +131,6 @@ export const ModalImportarExcel = ({
     setFilas((prev) => prev.filter((fila) => fila.idTemporal !== idTemporal));
   };
 
-  // Validación en vivo de cada fila de la previsualización
   const filasValidadas = useMemo(() => {
     const conteoCodigosExcel = {};
     filas.forEach((f) => {
@@ -148,25 +149,29 @@ export const ModalImportarExcel = ({
         !Number.isInteger(codNum) ||
         codNum <= 0
       ) {
-        errores.push("cod_articulo debe ser un número entero > 0");
+        errores.push("cod_articulo debe ser entero > 0");
       } else {
         if (conteoCodigosExcel[codNum] > 1) {
           errores.push("Código duplicado en el Excel");
         }
         if (modo === "actualizar" && !mapaExistentes.has(codNum)) {
-          errores.push("Código inexistente (no se puede actualizar)");
+          errores.push("Código inexistente en la base");
         }
         if (modo === "crear" && mapaExistentes.has(codNum)) {
           errores.push("El código ya existe en la base");
         }
       }
 
-      if (fila.precio_venta === "" || isNaN(Number(fila.precio_venta)) || Number(fila.precio_venta) < 0) {
+      if (
+        fila.precio_venta === "" ||
+        isNaN(Number(fila.precio_venta)) ||
+        Number(fila.precio_venta) < 0
+      ) {
         errores.push("Precio inválido");
       }
 
-      if (!String(fila.categoria).trim()) {
-        errores.push("Falta categoría");
+      if (!String(fila.rubro).trim()) {
+        errores.push("Falta rubro");
       }
 
       if (modo === "crear" && !String(fila.nombre).trim()) {
@@ -194,7 +199,8 @@ export const ModalImportarExcel = ({
         cod_fabricante: String(f.cod_fabricante || "").trim(),
         nombre: String(f.nombre || "").trim(),
         descripcion: String(f.descripcion || "").trim(),
-        categoria: String(f.categoria || "").trim(),
+        rubro: String(f.rubro || "").trim(),
+        subrubro: String(f.subrubro || "").trim(),
         precio_venta: Number(f.precio_venta),
         stock: Number(f.stock) || 0,
       }));
@@ -244,7 +250,7 @@ export const ModalImportarExcel = ({
 
         {/* Cuerpo */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
-          {/* Paso 1: Instrucciones + Selector de Modo + Plantilla */}
+          {/* Paso 1 */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-gris-claro p-4 rounded-xl border border-black/5">
             <div className="lg:col-span-2 space-y-2 text-xs text-negro/80">
               <p className="font-extrabold text-sm text-negro">
@@ -253,7 +259,7 @@ export const ModalImportarExcel = ({
               <ol className="list-decimal list-inside space-y-1">
                 <li>
                   Elegí si querés <strong>Actualizar existentes</strong> (modifica precios,
-                  descripción, categoría o stock buscando por <code>cod_articulo</code>) o{" "}
+                  descripción, rubro, subrubro o stock buscando por <code>cod_articulo</code>) o{" "}
                   <strong>Crear nuevos</strong> (da de alta artículos inéditos).
                 </li>
                 <li>
@@ -313,7 +319,7 @@ export const ModalImportarExcel = ({
             </div>
           </div>
 
-          {/* Paso 2: Subir archivo */}
+          {/* Paso 2 */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-2 border-dashed border-black/20 rounded-xl p-4">
             <div className="text-xs">
               <p className="font-bold text-negro">
@@ -338,7 +344,7 @@ export const ModalImportarExcel = ({
             </label>
           </div>
 
-          {/* Paso 3: Previsualización editable */}
+          {/* Paso 3: Previsualización */}
           {filasValidadas.length > 0 && (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -367,7 +373,8 @@ export const ModalImportarExcel = ({
                       {modo === "crear" && <th className="p-2.5">Cód. Fáb</th>}
                       {modo === "crear" && <th className="p-2.5">Nombre *</th>}
                       <th className="p-2.5">Descripción</th>
-                      <th className="p-2.5">Categoría *</th>
+                      <th className="p-2.5">Rubro *</th>
+                      <th className="p-2.5">Subrubro</th>
                       <th className="p-2.5">Precio Venta *</th>
                       <th className="p-2.5">Stock</th>
                       <th className="p-2.5 text-center">Quitar</th>
@@ -440,18 +447,29 @@ export const ModalImportarExcel = ({
                             onChange={(e) =>
                               editarCelda(fila.idTemporal, "descripcion", e.target.value)
                             }
-                            className="w-48 border border-black/20 rounded px-2 py-1 bg-blanco"
+                            className="w-44 border border-black/20 rounded px-2 py-1 bg-blanco"
                           />
                         </td>
 
                         <td className="p-2">
                           <input
                             type="text"
-                            value={fila.categoria}
+                            value={fila.rubro}
                             onChange={(e) =>
-                              editarCelda(fila.idTemporal, "categoria", e.target.value)
+                              editarCelda(fila.idTemporal, "rubro", e.target.value)
                             }
-                            className="w-32 border border-black/20 rounded px-2 py-1 bg-blanco"
+                            className="w-28 border border-black/20 rounded px-2 py-1 bg-blanco"
+                          />
+                        </td>
+
+                        <td className="p-2">
+                          <input
+                            type="text"
+                            value={fila.subrubro}
+                            onChange={(e) =>
+                              editarCelda(fila.idTemporal, "subrubro", e.target.value)
+                            }
+                            className="w-28 border border-black/20 rounded px-2 py-1 bg-blanco"
                           />
                         </td>
 

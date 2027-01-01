@@ -66,7 +66,8 @@ export const GestionProductosPage = () => {
         String(p.cod_articulo).includes(t) ||
         p.cod_fabricante?.toLowerCase().includes(t) ||
         p.nombre?.toLowerCase().includes(t) ||
-        p.categoria?.toLowerCase().includes(t)
+        p.rubro?.toLowerCase().includes(t) ||
+        p.subrubro?.toLowerCase().includes(t)
     );
   }, [productos, busqueda]);
 
@@ -89,7 +90,8 @@ export const GestionProductosPage = () => {
       cod_fabricante: p.cod_fabricante || "",
       nombre: p.nombre,
       descripcion: p.descripcion || "",
-      categoria: p.categoria,
+      rubro: p.rubro,
+      subrubro: p.subrubro || "",
       precio_venta: p.precio_venta,
       stock: p.stock ?? 0,
       en_oferta: p.en_oferta ? "SI" : "NO",
@@ -98,8 +100,8 @@ export const GestionProductosPage = () => {
 
     const hoja = XLSX.utils.json_to_sheet(datosExportar);
     const libro = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(libro, hoja, "Catalogo");
-    XLSX.writeFile(libro, "productos_nueve_accesorios.xlsx");
+    XLSX.utils.book_append_sheet(libro, hoja, "Articulos");
+    XLSX.writeFile(libro, "articulos_nueve_accesorios.xlsx");
   };
 
   const manejarGuardarProducto = async (payload) => {
@@ -169,7 +171,7 @@ export const GestionProductosPage = () => {
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      {/* Cabecera y botones de acción */}
+      {/* Cabecera */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/10 pb-5">
         <div>
           <h1 className="text-2xl font-extrabold text-negro">Gestión de Productos</h1>
@@ -222,7 +224,7 @@ export const GestionProductosPage = () => {
         <Search className="w-4 h-4 text-negro/40 absolute left-3 top-1/2 -translate-y-1/2" />
         <input
           type="text"
-          placeholder="Filtrar por código, nombre o categoría..."
+          placeholder="Filtrar por código, nombre, rubro o subrubro..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           className="w-full pl-9 pr-3 py-2 border border-black/15 rounded-lg text-sm focus:outline-none focus:border-naranja"
@@ -237,7 +239,7 @@ export const GestionProductosPage = () => {
               <th className="p-3">Cód. Art</th>
               <th className="p-3">Cód. Fáb</th>
               <th className="p-3">Producto</th>
-              <th className="p-3">Categoría</th>
+              <th className="p-3">Rubro / Subrubro</th>
               <th className="p-3">Precio</th>
               <th className="p-3">Stock</th>
               <th className="p-3">Estado</th>
@@ -270,7 +272,12 @@ export const GestionProductosPage = () => {
                       {prod.descripcion}
                     </p>
                   </td>
-                  <td className="p-3 text-xs">{prod.categoria}</td>
+                  <td className="p-3 text-xs">
+                    <span className="font-semibold text-negro">{prod.rubro}</span>
+                    {prod.subrubro && (
+                      <span className="block text-negro/55">{prod.subrubro}</span>
+                    )}
+                  </td>
                   <td className="p-3 font-bold text-naranja">
                     $ {Number(prod.precio_venta).toLocaleString("es-AR")}
                   </td>
