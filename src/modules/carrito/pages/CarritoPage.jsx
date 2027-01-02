@@ -132,7 +132,7 @@ export const CarritoPage = () => {
           )}
 
           <div className="flex items-center justify-between pt-3 border-t border-black/10">
-            <span className="text-sm font-semibold text-negro/75">Total estimado</span>
+            <span className="text-sm font-semibold text-negro/75">Total pedido (aprox)</span>
             <span className="text-2xl font-extrabold text-naranja">
               $ {totalPrecio.toLocaleString("es-AR")}
             </span>
@@ -144,7 +144,7 @@ export const CarritoPage = () => {
             className="w-full flex items-center justify-center gap-2 bg-naranja hover:bg-naranja-hover text-blanco font-bold py-3 rounded-xl text-sm transition cursor-pointer"
           >
             <Send className="w-4 h-4" />
-            <span>Enviar pedido por WhatsApp</span>
+            <span>Enviar pedido</span>
           </button>
         </div>
       </div>

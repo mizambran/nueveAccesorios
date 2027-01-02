@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { LogIn, Lock, Mail } from "lucide-react";
+import { LogIn, Lock, Mail, Eye, EyeOff } from "lucide-react";
 import Swal from "sweetalert2";
 import { loginUsuario } from "../services/usuariosService";
 import { useAuth } from "../context/AuthContext";
@@ -44,6 +44,11 @@ export const LoginPage = () => {
       setCargando(false);
     }
   };
+  const [mostrarPassword, setMostrarPassword] = useState(false);
+
+  const verPassword = () => {
+    setMostrarPassword(!mostrarPassword);
+  };
 
   return (
     <section className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-10">
@@ -52,9 +57,7 @@ export const LoginPage = () => {
           <span className="text-xs font-bold uppercase tracking-wider text-dorado">
             Acceso Interno
           </span>
-          <h1 className="text-xl font-extrabold mt-0.5">
-            Nueve<span className="text-naranja">.</span> Gestión
-          </h1>
+          <h1 className="text-xl font-extrabold mt-0.5">Nueve Tecno</h1>
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
@@ -66,13 +69,15 @@ export const LoginPage = () => {
               <Mail className="w-4 h-4 text-negro/40 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
-                placeholder="admin@nueveaccesorios.com"
+                placeholder="ejemplo@gmail.com"
                 {...register("email", { required: "Ingresá tu email" })}
                 className="w-full pl-9 pr-3 py-2.5 border border-black/15 rounded-lg text-sm focus:outline-none focus:border-naranja"
               />
             </div>
             {errors.email && (
-              <span className="text-xs text-red-600">{errors.email.message}</span>
+              <span className="text-xs text-red-600">
+                {errors.email.message}
+              </span>
             )}
           </div>
 
@@ -83,14 +88,28 @@ export const LoginPage = () => {
             <div className="relative">
               <Lock className="w-4 h-4 text-negro/40 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                type="password"
+                type={mostrarPassword ? "text" : "password"}
                 placeholder="••••••••"
                 {...register("password", { required: "Ingresá tu contraseña" })}
-                className="w-full pl-9 pr-3 py-2.5 border border-black/15 rounded-lg text-sm focus:outline-none focus:border-naranja"
+                className="w-full pl-9 pr-10 py-2.5 border border-black/15 rounded-lg text-sm focus:outline-none focus:border-naranja"
               />
+              <button
+                type="button"
+                onClick={verPassword}
+                className="text-negro/40 hover:text-naranja absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
+                aria-label="Mostrar u ocultar contraseña"
+              >
+                {mostrarPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
             </div>
             {errors.password && (
-              <span className="text-xs text-red-600">{errors.password.message}</span>
+              <span className="text-xs text-red-600">
+                {errors.password.message}
+              </span>
             )}
           </div>
 

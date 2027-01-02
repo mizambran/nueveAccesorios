@@ -88,7 +88,8 @@ export const InicioPage = () => {
                 to="/mayorista"
                 className="inline-flex items-center gap-2 border border-white/20 hover:border-dorado hover:text-dorado text-blanco font-semibold px-5 py-3 rounded-xl text-sm transition"
               >
-                <span>Soy Revendedor</span>
+                <span>Revendedor</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>

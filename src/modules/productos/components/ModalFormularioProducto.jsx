@@ -103,9 +103,9 @@ export const ModalFormularioProducto = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-negro/60 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-blanco rounded-2xl max-w-2xl w-full overflow-hidden shadow-xl my-8">
-        <div className="flex items-center justify-between px-6 py-4 bg-negro text-blanco">
+    <div className="fixed inset-0 z-50 bg-negro/60 flex items-center justify-center p-4">
+      <div className="bg-blanco rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl ">
+        <div className="flex items-center justify-between px-6 py-4 bg-negro text-blanco shrink-0">
           <h2 className="font-bold text-base">
             {productoEditar
               ? `Editar Artículo #${productoEditar.cod_articulo}`
@@ -120,7 +120,8 @@ export const ModalFormularioProducto = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit(procesarEnvio)} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit(procesarEnvio)} className="flex flex-col flex-1 min-h-0">
+          <div className="p-6 space-y-4 overflow-y-auto flex-1">
           {/* Fila 1: Códigos y Rubros */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -254,7 +255,7 @@ export const ModalFormularioProducto = ({
           {/* Imagen con Cloudinary */}
           <div className="border border-black/15 rounded-xl p-3.5 space-y-2.5">
             <label className="block text-xs font-bold text-negro">
-              Imagen del Artículo (Cloudinary)
+              Imagen del artículo
             </label>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -304,12 +305,12 @@ export const ModalFormularioProducto = ({
                   )}
                 </div>
 
-                <input
+                {/* <input
                   type="url"
                   placeholder="O pegá una URL directa (https://res.cloudinary.com/...)"
                   {...register("imagen")}
                   className="w-full border border-black/15 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-naranja"
-                />
+                /> */}
               </div>
             </div>
           </div>
@@ -368,8 +369,9 @@ export const ModalFormularioProducto = ({
               className="flex items-center gap-2 bg-naranja hover:bg-naranja-hover disabled:opacity-50 text-blanco font-bold px-5 py-2 rounded-lg text-sm transition cursor-pointer"
             >
               <Save className="w-4 h-4" />
-              <span>{guardando ? "Guardando..." : "Guardar Artículo"}</span>
+              <span>{guardando ? "Guardando..." : "Guardar"}</span>
             </button>
+          </div>
           </div>
         </form>
       </div>

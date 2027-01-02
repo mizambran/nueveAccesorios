@@ -341,7 +341,7 @@ export const ConfigPage = () => {
         <div className="bg-blanco border border-black/10 rounded-2xl overflow-hidden flex flex-col">
           <div className="bg-negro text-blanco px-5 py-3.5 flex items-center gap-2">
             <MessageCircle className="w-4 h-4 text-naranja" />
-            <h2 className="font-bold text-sm">Vendedores (Canales WhatsApp)</h2>
+            <h2 className="font-bold text-sm">Vendedores </h2>
           </div>
 
           <div className="p-5 space-y-4 flex-1">
@@ -427,7 +427,7 @@ export const ConfigPage = () => {
               {/* Módulo Productos */}
               <div>
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-negro/70 mb-2.5">
-                  Productos (CRUD Individual)
+                  Productos (ABM)
                 </h3>
                 <div className="flex flex-wrap gap-4">
                   {[
@@ -524,7 +524,7 @@ export const ConfigPage = () => {
             className="flex items-center gap-1.5 bg-naranja hover:bg-naranja-hover text-blanco text-xs font-bold px-3.5 py-2 rounded-lg transition cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
-            <span>Nuevo Usuario</span>
+            <span>Agregar Usuario</span>
           </button>
         </div>
 

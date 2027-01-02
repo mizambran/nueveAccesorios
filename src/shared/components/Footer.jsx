@@ -16,7 +16,7 @@ export const Footer = () => {
               />
           </Link>
           <p className="text-xs text-blanco/65 leading-relaxed max-w-xs">
-            Repuestos para celulares, módulos, accesorios y componentes para
+            Repuestos para celulares, módulos, accesorios y
             electrodomésticos. Atención minorista y mayorista.
           </p>
         </div>
@@ -99,7 +99,7 @@ export const Footer = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-blanco/50">
-        <span>© {new Date().getFullYear()} Nueve. Accesorios — Todos los derechos reservados.</span>
+        <span>© {new Date().getFullYear()} Nueve Accesorios — Todos los derechos reservados.</span>
         <span>San Miguel de Tucumán, Argentina</span>
       </div>
     </footer>
