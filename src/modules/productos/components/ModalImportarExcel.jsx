@@ -31,161 +31,161 @@ export const ModalImportarExcel = ({
     return mapa;
   }, [productosExistentes]);
 
-  if (!abierto) return null;
-
+  
   const descargarPlantilla = () => {
     const ejemplos =
-      modo === "actualizar"
-        ? [
-            {
-              cod_articulo: 1001,
-              descripcion: "Nueva descripción actualizada",
-              rubro: "Celulares",
-              subrubro: "Cables y Cargadores",
-              precio_venta: 15500,
-              stock: 25,
-            },
-          ]
-        : [
-            {
-              cod_articulo: 2001,
-              cod_fabricante: "CB-XTR-31",
-              nombre: "Cable Xtreme USB to C 3.1A",
-              descripcion: "Conductor de cobre de gran pureza, material TPE",
-              rubro: "Celulares",
-              subrubro: "Cables",
-              precio_venta: 8500,
-              stock: 40,
-            },
-          ];
-
+    modo === "actualizar"
+    ? [
+      {
+        cod_articulo: 1001,
+        descripcion: "Nueva descripción actualizada",
+        rubro: "Celulares",
+        subrubro: "Cables y Cargadores",
+        precio_venta: 15500,
+        stock: 25,
+      },
+    ]
+    : [
+      {
+        cod_articulo: 2001,
+        cod_fabricante: "CB-XTR-31",
+        nombre: "Cable Xtreme USB to C 3.1A",
+        descripcion: "Conductor de cobre de gran pureza, material TPE",
+        rubro: "Celulares",
+        subrubro: "Cables",
+        precio_venta: 8500,
+        stock: 40,
+      },
+    ];
+    
     const hoja = XLSX.utils.json_to_sheet(ejemplos);
     const libro = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(libro, hoja, "Plantilla");
     XLSX.writeFile(libro, `plantilla_${modo}_articulos.xlsx`);
   };
-
+  
   const leerArchivoExcel = async (e) => {
     const archivo = e.target.files?.[0];
     if (!archivo) return;
-
+    
     setNombreArchivo(archivo.name);
     const buffer = await archivo.arrayBuffer();
     const libro = XLSX.read(buffer, { type: "array" });
     const hoja = libro.Sheets[libro.SheetNames[0]];
     const crudo = XLSX.utils.sheet_to_json(hoja, { defval: "" });
-
+    
     const normalizado = crudo.map((filaCruda, idx) => {
       const f = {};
       Object.keys(filaCruda).forEach((k) => {
         f[k.trim().toLowerCase()] = filaCruda[k];
       });
-
+      
       const codNum = Number(f.cod_articulo);
       const existente = mapaExistentes.get(codNum);
-
+      
       return {
         idTemporal: `${Date.now()}-${idx}`,
         cod_articulo: f.cod_articulo !== "" ? String(f.cod_articulo).trim() : "",
         cod_fabricante:
-          f.cod_fabricante !== ""
-            ? String(f.cod_fabricante).trim()
-            : existente?.cod_fabricante || "",
+        f.cod_fabricante !== ""
+        ? String(f.cod_fabricante).trim()
+        : existente?.cod_fabricante || "",
         nombre:
-          f.nombre !== ""
-            ? String(f.nombre).trim()
-            : existente?.nombre || "",
+        f.nombre !== ""
+        ? String(f.nombre).trim()
+        : existente?.nombre || "",
         descripcion:
-          f.descripcion !== ""
-            ? String(f.descripcion).trim()
-            : existente?.descripcion || "",
+        f.descripcion !== ""
+        ? String(f.descripcion).trim()
+        : existente?.descripcion || "",
         rubro:
-          f.rubro !== ""
-            ? String(f.rubro).trim()
-            : existente?.rubro || "",
+        f.rubro !== ""
+        ? String(f.rubro).trim()
+        : existente?.rubro || "",
         subrubro:
-          f.subrubro !== ""
-            ? String(f.subrubro).trim()
-            : existente?.subrubro || "",
+        f.subrubro !== ""
+        ? String(f.subrubro).trim()
+        : existente?.subrubro || "",
         precio_venta:
-          f.precio_venta !== ""
-            ? f.precio_venta
-            : existente?.precio_venta ?? "",
+        f.precio_venta !== ""
+        ? f.precio_venta
+        : existente?.precio_venta ?? "",
         stock: f.stock !== "" ? f.stock : existente?.stock ?? 0,
       };
     });
-
+    
     setFilas(normalizado);
     e.target.value = "";
   };
-
+  
   const editarCelda = (idTemporal, campo, valor) => {
     setFilas((prev) =>
       prev.map((fila) =>
         fila.idTemporal === idTemporal ? { ...fila, [campo]: valor } : fila
-      )
-    );
-  };
+  )
+);
+};
 
-  const quitarFila = (idTemporal) => {
-    setFilas((prev) => prev.filter((fila) => fila.idTemporal !== idTemporal));
-  };
+const quitarFila = (idTemporal) => {
+  setFilas((prev) => prev.filter((fila) => fila.idTemporal !== idTemporal));
+};
 
-  const filasValidadas = useMemo(() => {
-    const conteoCodigosExcel = {};
-    filas.forEach((f) => {
-      const n = Number(f.cod_articulo);
-      if (f.cod_articulo !== "" && Number.isInteger(n) && n > 0) {
-        conteoCodigosExcel[n] = (conteoCodigosExcel[n] || 0) + 1;
+const filasValidadas = useMemo(() => {
+  const conteoCodigosExcel = {};
+  filas.forEach((f) => {
+    const n = Number(f.cod_articulo);
+    if (f.cod_articulo !== "" && Number.isInteger(n) && n > 0) {
+      conteoCodigosExcel[n] = (conteoCodigosExcel[n] || 0) + 1;
+    }
+  });
+  
+  return filas.map((fila) => {
+    const errores = [];
+    const codNum = Number(fila.cod_articulo);
+    
+    if (
+      fila.cod_articulo === "" ||
+      !Number.isInteger(codNum) ||
+      codNum <= 0
+    ) {
+      errores.push("cod_articulo debe ser entero > 0");
+    } else {
+      if (conteoCodigosExcel[codNum] > 1) {
+        errores.push("Código duplicado en el Excel");
       }
-    });
-
-    return filas.map((fila) => {
-      const errores = [];
-      const codNum = Number(fila.cod_articulo);
-
-      if (
-        fila.cod_articulo === "" ||
-        !Number.isInteger(codNum) ||
-        codNum <= 0
-      ) {
-        errores.push("cod_articulo debe ser entero > 0");
-      } else {
-        if (conteoCodigosExcel[codNum] > 1) {
-          errores.push("Código duplicado en el Excel");
-        }
-        if (modo === "actualizar" && !mapaExistentes.has(codNum)) {
-          errores.push("Código inexistente en la base");
-        }
-        if (modo === "crear" && mapaExistentes.has(codNum)) {
-          errores.push("El código ya existe en la base");
-        }
+      if (modo === "actualizar" && !mapaExistentes.has(codNum)) {
+        errores.push("Código inexistente en la base");
       }
-
-      if (
-        fila.precio_venta === "" ||
-        isNaN(Number(fila.precio_venta)) ||
-        Number(fila.precio_venta) < 0
-      ) {
-        errores.push("Precio inválido");
+      if (modo === "crear" && mapaExistentes.has(codNum)) {
+        errores.push("El código ya existe en la base");
       }
+    }
+    
+    if (
+      fila.precio_venta === "" ||
+      isNaN(Number(fila.precio_venta)) ||
+      Number(fila.precio_venta) < 0
+    ) {
+      errores.push("Precio inválido");
+    }
+    
+    if (!String(fila.rubro).trim()) {
+      errores.push("Falta rubro");
+    }
+    
+    if (modo === "crear" && !String(fila.nombre).trim()) {
+      errores.push("Falta nombre");
+    }
+    
+    return {
+      ...fila,
+      esValida: errores.length === 0,
+      errores,
+    };
+  });
+}, [filas, modo, mapaExistentes]);
 
-      if (!String(fila.rubro).trim()) {
-        errores.push("Falta rubro");
-      }
-
-      if (modo === "crear" && !String(fila.nombre).trim()) {
-        errores.push("Falta nombre");
-      }
-
-      return {
-        ...fila,
-        esValida: errores.length === 0,
-        errores,
-      };
-    });
-  }, [filas, modo, mapaExistentes]);
-
+  if (!abierto) return null;
   const cantidadValidas = filasValidadas.filter((f) => f.esValida).length;
   const hayErrores = filasValidadas.some((f) => !f.esValida);
 
