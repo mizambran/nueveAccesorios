@@ -54,7 +54,7 @@ export const ModalUsuario = ({
       <div className="bg-blanco rounded-2xl max-w-md w-full overflow-hidden shadow-xl">
         <div className="flex items-center justify-between px-6 py-4 bg-negro text-blanco">
           <h2 className="font-bold text-base">
-            {usuarioEditar ? "Editar Usuario" : "Nuevo Usuario del Sistema"}
+            {usuarioEditar ? "Editar Usuario" : "Nuevo Usuario"}
           </h2>
           <button
             type="button"
@@ -143,7 +143,7 @@ export const ModalUsuario = ({
               {...register("activo")}
               className="accent-naranja w-4 h-4"
             />
-            <span>Usuario activo (puede iniciar sesión)</span>
+            <span>Activo</span>
           </label>
 
           <div className="flex justify-end gap-3 pt-2">

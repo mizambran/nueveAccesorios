@@ -5,7 +5,7 @@ import { FiltrosCatalogo } from "../components/FiltrosCatalogo";
 import { CardProducto } from "../components/CardProducto";
 import { ModalDetalleProducto } from "../components/ModalDetalleProducto";
 
-const PRODUCTOS_POR_PAGINA = 16;
+const PRODUCTOS_POR_PAGINA = 8;
 
 export const CatalogoPage = () => {
   const [productos, setProductos] = useState([]);

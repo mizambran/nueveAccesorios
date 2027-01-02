@@ -56,7 +56,7 @@ export const CarritoProvider = ({ children }) => {
   const generarUrlWhatsApp = (telefonoDestino, saludoInicial = "¡Hola! Te paso mi pedido:") => {
     const lineas = items.map(
       (item) =>
-        `• (${item.cantidad}x) [${item.cod_articulo}] ${item.nombre} - $${(
+        `• *Cod Art:* ${item.cod_articulo} , *Descrip:* ${item.nombre} , *Cant:* ${item.cantidad} , *Total:* $${(
           item.precio_venta * item.cantidad
         ).toLocaleString("es-AR")}`
     );
@@ -66,7 +66,7 @@ export const CarritoProvider = ({ children }) => {
       "",
       ...lineas,
       "",
-      `*Total estimado: $${totalPrecio.toLocaleString("es-AR")}*`,
+      `*Total pedido (aprox): $${totalPrecio.toLocaleString("es-AR")}*`,
     ].join("\n");
 
     const numeroLimpio = String(telefonoDestino).replace(/\D/g, "");

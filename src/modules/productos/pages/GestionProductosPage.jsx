@@ -21,7 +21,7 @@ import { useAuth } from "../../usuarios/context/AuthContext";
 import { ModalFormularioProducto } from "../components/ModalFormularioProducto";
 import { ModalImportarExcel } from "../components/ModalImportarExcel";
 
-const FILAS_POR_PAGINA = 20;
+const FILAS_POR_PAGINA = 10;
 
 export const GestionProductosPage = () => {
   const { tienePermiso } = useAuth();
@@ -213,7 +213,7 @@ export const GestionProductosPage = () => {
               className="flex items-center gap-1.5 bg-naranja hover:bg-naranja-hover text-blanco text-xs font-bold px-4 py-2.5 rounded-lg transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Nuevo Producto</span>
+              <span>Agregar producto</span>
             </button>
           )}
         </div>
@@ -240,9 +240,9 @@ export const GestionProductosPage = () => {
               <th className="p-3">Cód. Fáb</th>
               <th className="p-3">Producto</th>
               <th className="p-3">Rubro / Subrubro</th>
-              <th className="p-3">Precio</th>
+              <th className="p-3 text-center">Precio</th>
               <th className="p-3">Stock</th>
-              <th className="p-3">Estado</th>
+              <th className="p-3 text-center">Estado</th>
               <th className="p-3 text-right">Acciones</th>
             </tr>
           </thead>
@@ -279,7 +279,7 @@ export const GestionProductosPage = () => {
                     )}
                   </td>
                   <td className="p-3 font-bold text-naranja">
-                    $ {Number(prod.precio_venta).toLocaleString("es-AR")}
+                    ${Number(prod.precio_venta).toLocaleString("es-AR")}
                   </td>
                   <td className="p-3 text-xs font-semibold">{prod.stock}</td>
                   <td className="p-3">

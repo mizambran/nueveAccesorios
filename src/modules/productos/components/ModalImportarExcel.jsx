@@ -237,7 +237,7 @@ const filasValidadas = useMemo(() => {
         <div className="flex items-center justify-between px-6 py-4 bg-negro text-blanco shrink-0">
           <div className="flex items-center gap-2.5">
             <FileSpreadsheet className="w-5 h-5 text-dorado" />
-            <h2 className="font-bold text-base">Importación Masiva desde Excel</h2>
+            <h2 className="font-bold text-base">Importación Masiva </h2>
           </div>
           <button
             type="button"
@@ -260,7 +260,7 @@ const filasValidadas = useMemo(() => {
                 <li>
                   Elegí si querés <strong>Actualizar existentes</strong> (modifica precios,
                   descripción, rubro, subrubro o stock buscando por <code>cod_articulo</code>) o{" "}
-                  <strong>Crear nuevos</strong> (da de alta artículos inéditos).
+                  <strong>Crear nuevos</strong> (da de alta artículos).
                 </li>
                 <li>
                   Descargá la <strong>plantilla Excel</strong> con las columnas exactas y
@@ -276,7 +276,7 @@ const filasValidadas = useMemo(() => {
             <div className="flex flex-col justify-between gap-3 border-t lg:border-t-0 lg:border-l border-black/10 pt-3 lg:pt-0 lg:pl-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-negro/60 mb-1.5">
-                  1. Modo de operación
+                  1. Elegí una acción
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
                   {puedeActualizar && (
